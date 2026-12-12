@@ -18,18 +18,3 @@ class ExpressDeliveryStrategy implements Strategy{
         return distance * 4;
     }
 }
-
-public class Context {
-    private Strategy strategy;
-    Context(Strategy strategy){
-        this.strategy = strategy;
-    }
-
-    public double calcuateFee(double dist){
-        return this.strategy.calculateDeliveryFee(dist);
-    }
-
-    public void setStrategy(Strategy strategy){
-        this.strategy = strategy;
-    }
-}
