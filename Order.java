@@ -10,6 +10,7 @@ class Order {
     private final List<String> tags;
     private final boolean giftWrap;
     private final Strategy deliveryStrategy;
+    private final double dist;
 
     Order(OrderBuilder builder) {
         this.custId = builder.custId;
@@ -21,10 +22,11 @@ class Order {
         this.tags = List.copyOf(builder.tags);
         this.giftWrap = builder.giftWrap;
         this.deliveryStrategy = builder.deliveryStrategy;
+        this.dist = builder.dist;
     }
 
     public double totalAmount() {
-        int total = 0;
+        double total = 0;
         for (OrderItem item : items) {
             int quantity = item.quantity;
             double price = item.price;
@@ -34,17 +36,18 @@ class Order {
         return total;
     }
 
-    public double deliveryFee(double dist) {
-        return this.deliveryStrategy.calculateDeliveryFee(dist);
+    public double deliveryFee() {
+        return this.deliveryStrategy.calculateDeliveryFee(this.dist);
     }
 
-    public double finalAmount(double dist){
-        return totalAmount() + deliveryFee(dist);
+    public double finalAmount(){
+        return totalAmount() + deliveryFee();
     }
 
     public void display() {
-        System.out.println("Customer No. " + custId + "'s Order " + orderId + " is ready. Please pay your bill of "
-                + totalAmount() + ". You got a discount of " + discount + " on your coupon code.");
+        System.out.println("Discounted Price: " + totalAmount());
+        System.out.println("Delivery Charges: " + deliveryFee());
+        System.out.println("Final Amount: "+ finalAmount());
     }
 }
 
@@ -100,10 +103,15 @@ class OrderBuilder {
 
     Strategy deliveryStrategy = new NormalDeliveryStrategy();
 
-    
+    double dist = 0;
 
-    public OrderBuilder setStrategy(Strategy strategy) {
-        this.deliveryStrategy = strategy;
+    public OrderBuilder setDistance(double dist){
+        this.dist = dist;
+        return this;
+    }
+
+    public OrderBuilder setDeliveryStrategy(Strategy strategy) {
+        this.deliveryStrategy = Objects.requireNonNull(strategy);
         return this;
     }
 
@@ -127,6 +135,10 @@ class OrderBuilder {
 
         if (discount < 0 || discount > 100) {
             throw new IllegalStateException("Invalid discount");
+        }
+
+        if (dist < 0) {
+            throw new IllegalStateException("Invalid distance");
         }
 
         if (discount > 0 && (couponCode == null || couponCode.isBlank())) {

@@ -7,14 +7,20 @@ public class DeliveryApp{
         builder.addItem(new OrderItem("Ice cream", 2, 200))
         .setAddress(address)
         .addTags("Yummy")
-        .addCoupon("NEW34", 34)
-        .build();
+        .addCoupon("NEW34", 34);
+        // builder.setDistance(100.0);
         Order o1 = builder.build();
         // o1.display();
-        // System.out.println(o1.finalAmount(100));
-        builder.setStrategy(new ExpressDeliveryStrategy());
-        Order o2 = builder.build();
-        System.out.println(o2.finalAmount(100));
+
+        OrderBuilder builder2 = new OrderBuilder("ORD45", "CUST78");
+        Order o2 = builder2.addItem(new OrderItem("Cake", 1, 1000))
+        .setAddress(address)
+        .addTags("Decorate")
+        .addCoupon("BIRTH50", 50)
+        .setDistance(250.0)
+        .build();
+
+        o2.display();
 
         // Order giftOrder = new OrderDirector().createGiftOrder(
         //     "ORD56", "CUST89", new OrderItem("Cake", 1, 1000), address);
