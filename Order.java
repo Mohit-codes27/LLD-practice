@@ -8,7 +8,6 @@ class Order{
     private final double discount;
     private final List<String> tags;
     private final boolean giftWrap;
-    private double total;
 
     Order(OrderBuilder builder){
         this.custId = builder.custId;
@@ -23,6 +22,7 @@ class Order{
 
     
     public double totalAmount(){
+        int total=0;
         for(OrderItem item : items){
             int quantity = item.quantity;
             double price = item.price;
@@ -33,8 +33,7 @@ class Order{
     }
 
     public void display(){
-        totalAmount();
-        System.out.println("Customer No. "+ custId+"'s Order "+orderId+" is ready. Please pay your bill of "+ total + ". You got a discount of "+discount+ " on your coupon code.");
+        System.out.println("Customer No. "+ custId+"'s Order "+orderId+" is ready. Please pay your bill of "+ totalAmount() + ". You got a discount of "+discount+ " on your coupon code.");
     }
 }
 
@@ -54,7 +53,7 @@ class OrderBuilder{
         return this;
     }
 
-    public OrderBuilder addItem(List<OrderItem> items){
+    public OrderBuilder addItems(List<OrderItem> items){
         this.items.addAll(items);
         return this;
     }
@@ -73,7 +72,7 @@ class OrderBuilder{
         return this;
     }
 
-    List<String> tags = new ArrayList<>();
+    Set<String> tags = new HashSet<>();
 
     public OrderBuilder addTags(String tag){
         this.tags.add(tag);
@@ -88,12 +87,37 @@ class OrderBuilder{
     }
 
     public Order build(){
+
+        if(orderId == null || orderId.isBlank()) {
+        throw new IllegalStateException("Order ID required");
+    }
+
+    if(custId == null || custId.isBlank()) {
+        throw new IllegalStateException("Customer ID required");
+    }
+
+    if(items.isEmpty()) {
+        throw new IllegalStateException("Order must have items");
+    }
+
+    if(address == null) {
+        throw new IllegalStateException("Address required");
+    }
+
+    if(discount < 0 || discount > 100) {
+        throw new IllegalStateException("Invalid discount");
+    }
+
+    if(discount > 0 && (couponCode == null || couponCode.isBlank())) {
+        throw new IllegalStateException("Valid coupon required");
+    }
+
         return new Order(this);
     }
 }
 
 class OrderDirector{
-    public Order createGiftOrder(
+    public static Order createGiftOrder(
         String orderId,
         String custId,
         OrderItem item,
