@@ -1,0 +1,110 @@
+import java.util.*;
+class Order{
+    private final String custId;
+    private final String orderId;
+    private final List<OrderItem> items;
+    private final Address address;
+    private final String couponCode;
+    private final double discount;
+    private final List<String> tags;
+    private final boolean giftWrap;
+    private double total;
+
+    Order(OrderBuilder builder){
+        this.custId = builder.custId;
+        this.orderId = builder.orderId;
+        this.items = List.copyOf(builder.items);
+        this.address = builder.address;
+        this.couponCode = builder.couponCode;
+        this.discount = builder.discount;
+        this.tags = List.copyOf(builder.tags);
+        this.giftWrap = builder.giftWrap;
+    }
+
+    
+    public double totalAmount(){
+        for(OrderItem item : items){
+            int quantity = item.quantity;
+            double price = item.price;
+            total += quantity*price;
+        }
+        total -= total * discount / 100;
+        return total;
+    }
+
+    public void display(){
+        totalAmount();
+        System.out.println("Customer No. "+ custId+"'s Order "+orderId+" is ready. Please pay your bill of "+ total + ". You got a discount of "+discount+ " on your coupon code.");
+    }
+}
+
+class OrderBuilder{
+    String custId;
+    String orderId;
+    Address address;
+    OrderBuilder(String orderId, String custId){
+        this.custId = custId;
+        this.orderId = orderId;
+    }
+
+    List<OrderItem> items = new ArrayList<>();
+
+    public OrderBuilder addItem(OrderItem item){
+        items.add(item);
+        return this;
+    }
+
+    public OrderBuilder addItem(List<OrderItem> items){
+        this.items.addAll(items);
+        return this;
+    }
+
+    public OrderBuilder setAddress(Address address){
+        this.address = address;
+        return this;
+    }
+
+    double discount = 0;
+    String couponCode;
+
+    public OrderBuilder addCoupon(String coupon, double discount){
+        this.couponCode = coupon;
+        this.discount = discount;
+        return this;
+    }
+
+    List<String> tags = new ArrayList<>();
+
+    public OrderBuilder addTags(String tag){
+        this.tags.add(tag);
+        return this;
+    }
+
+    boolean giftWrap = false;
+
+    public OrderBuilder forGift(){
+        giftWrap = true;
+        return this;
+    }
+
+    public Order build(){
+        return new Order(this);
+    }
+}
+
+class OrderDirector{
+    public Order createGiftOrder(
+        String orderId,
+        String custId,
+        OrderItem item,
+        Address address
+    ){
+        return new OrderBuilder(orderId, custId)
+        .addItem(item)
+        .setAddress(address)
+        .forGift()
+        .addTags("GIFT")
+        .addTags("SPECIAL")
+        .build();
+    }
+}
